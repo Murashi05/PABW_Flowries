@@ -52,7 +52,7 @@
         <div class="bg-white rounded-xl border border-pink-200 overflow-hidden flex flex-col h-full hover:shadow-md transition">
             <div class="h-48 bg-pink-50 flex items-center justify-center relative overflow-hidden">
                 @if($produk->gambar)
-                <img src="{{ asset('images/' . $produk->gambar) }}" 
+                <img src="{{ (str_starts_with($produk->gambar, '/storage/') || str_starts_with($produk->gambar, 'storage/')) ? $produk->gambar : asset('images/' . $produk->gambar) }}" 
                      alt="{{ $produk->nama_buket }}"
                      class="w-full h-full object-cover">
                 @else
@@ -87,7 +87,7 @@
                 </div>
 
                 <div class="flex space-x-2 mt-auto">
-                    <a href="{{ route('products.show', $produk->id) }}" 
+                    <a href="{{ route('produk.show', $produk->id) }}" 
                        class="flex-1 bg-gray-100 text-gray-700 py-2 px-3 rounded-lg text-center text-sm font-medium border border-gray-300 hover:bg-gray-200 transition flex items-center justify-center">
                         <i class="fas fa-eye mr-2"></i> Detail
                     </a>

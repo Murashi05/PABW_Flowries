@@ -12,7 +12,7 @@
             <div class="flex justify-center">
                 <div class="w-full max-w-md h-96 bg-pink-100 rounded-xl flex items-center justify-center relative overflow-hidden border border-pink-300">
                     @if($produk->gambar)
-                    <img src="{{ asset('images/' . $produk->gambar) }}" 
+                    <img src="{{ (str_starts_with($produk->gambar, '/storage/') || str_starts_with($produk->gambar, 'storage/')) ? $produk->gambar : asset('images/' . $produk->gambar) }}" 
                          alt="{{ $produk->nama_buket }}"
                          class="w-full h-full object-cover">
                     @else
@@ -167,7 +167,7 @@
             <a href="{{ route('products.show', $related->id) }}" class="bg-white rounded-xl border border-pink-300 overflow-hidden hover:shadow-md transition group">
                 <div class="h-48 bg-pink-100 flex items-center justify-center border-b border-pink-300">
                     @if($related->gambar)
-                    <img src="{{ asset('storage/' . $related->gambar) }}" 
+                    <img src="{{ (str_starts_with($related->gambar, '/storage/') || str_starts_with($related->gambar, 'storage/')) ? $related->gambar : asset('images/' . $related->gambar) }}" 
                          alt="{{ $related->nama_buket }}"
                          class="w-full h-full object-cover">
                     @else

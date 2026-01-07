@@ -109,10 +109,40 @@
                     <div class="space-y-4">
                         <h3 class="text-lg font-semibold text-gray-800">Detail Pembayaran</h3>
 
+                        <!-- Voucher Selection -->
+                        @if($userVouchers->count() > 0)
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">
+                                <i class="fas fa-gift text-flowries-pink mr-1"></i>Pilih Voucher (Opsional)
+                            </label>
+                            <select name="voucher_id" id="voucher_id" class="w-full px-4 py-2 border border-pink-300 rounded-lg focus:ring-1 focus:ring-pink-500 focus:border-pink-500 bg-white"
+                                onchange="updateTotal()">
+                                <option value="">-- Tidak Pakai Voucher --</option>
+                                @foreach($userVouchers as $voucher)
+                                <option value="{{ $voucher->id }}" data-discount="{{ $voucher->discount }}">
+                                    {{ $voucher->code }} - Diskon Rp {{ number_format($voucher->discount) }}
+                                </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @endif
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Subtotal</label>
+                            <input type="number" id="subtotal" value="{{ $total_keranjang }}" readonly
+                                class="w-full px-4 py-2 border border-pink-300 bg-gray-50 rounded-lg font-semibold text-gray-600">
+                        </div>
+
+                        <div id="discount-section" style="display: none;">
+                            <label class="block text-gray-700 font-medium mb-2">Diskon Voucher</label>
+                            <input type="number" id="discount_amount" value="0" readonly
+                                class="w-full px-4 py-2 border border-green-300 bg-green-50 rounded-lg font-semibold text-green-600">
+                        </div>
+
                         <div>
                             <label class="block text-gray-700 font-medium mb-2">Total Pembayaran</label>
-                            <input type="number" name="total_pembayaran" value="{{ $total_keranjang }}" readonly
-                                class="w-full px-4 py-2 border border-pink-300 bg-pink-50 rounded-lg font-bold text-pink-600">
+                            <input type="number" name="total_pembayaran" id="total_pembayaran" value="{{ $total_keranjang }}" readonly
+                                class="w-full px-4 py-2 border border-pink-300 bg-pink-50 rounded-lg font-bold text-pink-600 text-lg">
                         </div>
 
                         <div>
@@ -164,6 +194,29 @@
         </div>
     </div>
 </div>
+
+<script>
+function updateTotal() {
+    const subtotal = {{ $total_keranjang }};
+    const voucherSelect = document.getElementById('voucher_id');
+    const selectedOption = voucherSelect.options[voucherSelect.selectedIndex];
+    const discount = selectedOption.getAttribute('data-discount') ? parseInt(selectedOption.getAttribute('data-discount')) : 0;
+    
+    const discountSection = document.getElementById('discount-section');
+    const discountAmount = document.getElementById('discount_amount');
+    const totalInput = document.getElementById('total_pembayaran');
+    
+    if (discount > 0) {
+        discountSection.style.display = 'block';
+        discountAmount.value = discount;
+        totalInput.value = subtotal - discount;
+    } else {
+        discountSection.style.display = 'none';
+        discountAmount.value = 0;
+        totalInput.value = subtotal;
+    }
+}
+</script>
 
 <style>
     body {

@@ -2,10 +2,10 @@
     <h2 class="text-lg font-bold mb-4 text-pink-700">Menu</h2>
     <ul class="space-y-3">
         <li><a href="{{ route('dashboard') }}" class="block bg-pink-200 hover:bg-pink-300 rounded-lg p-2">Dashboard</a></li>
-        <li><a href="{{ route('admin.products.index') }}" class="block bg-pink-200 hover:bg-pink-300 rounded-lg p-2">Kelola Produk Katalog</a></li>
+        <li><a href="{{ route('products.index') }}" class="block bg-pink-200 hover:bg-pink-300 rounded-lg p-2">Kelola Produk Katalog</a></li>
         <li><a href="{{ route('pesanan.katalog') }}" class="block bg-pink-200 hover:bg-pink-300 rounded-lg p-2">Kelola Pesanan Katalog</a></li>
         <li><a href="{{ route('pesanan.custom') }}" class="block bg-pink-200 hover:bg-pink-300 rounded-lg p-2">Kelola Pesanan Custom</a></li>
-        <li><a href="{{ route('laporan.index') }}" class="block bg-pink-200 hover:bg-pink-300 rounded-lg p-2">Laporan Penjualan</a></li>
+        <li><a href="{{ route('admin.laporan.index') }}" class="block bg-pink-200 hover:bg-pink-300 rounded-lg p-2">Laporan Penjualan</a></li>
         
         <li class="mt-4">
             <p class="text-sm font-bold text-pink-700 mb-2">Kelola Komponen Custom</p>

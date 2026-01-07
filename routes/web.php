@@ -1,3 +1,7 @@
+
+Sorotan folder
+Konfigurasi routing aplikasi web dan API mencakup alur otentikasi, produk, keranjang, pembayaran, ulasan, dan manajemen admin.
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -6,6 +10,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\VoucherController;
+use App\Http\Controllers\VoucherClaimController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\UlasanController;
@@ -15,17 +20,14 @@ use App\Http\Controllers\DirectCheckoutController;
 use App\Http\Controllers\LaporanPenjualanController;
 use App\Http\Controllers\ProductCustomController;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes (FINAL & CONSISTENT VERSION)
-|--------------------------------------------------------------------------
-*/
 
 // --- HALAMAN PUBLIC (Bisa diakses siapa saja) ---
 Route::get('/', [ProductController::class, 'home'])->name('home');
-Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-Route::get('/products/{id}', [ProductController::class, 'show'])->name('products.show');
+Route::get('/katalog', [ProductController::class, 'katalog'])->name('katalog');
+Route::get('/produk/{id}', [ProductController::class, 'show'])->name('produk.show');
+Route::get('/products', [ProductController::class, 'katalog'])->name('products.index');
 Route::get('/products/kategori/{kategori}', [ProductController::class, 'byKategori'])->name('products.category');
+Route::get('/products/{id}', [ProductController::class, 'show'])->name('products.show');
 
 // --- AUTHENTICATION (Login/Register) ---
 Route::middleware(['guest'])->group(function () {
@@ -50,8 +52,15 @@ Route::middleware(['auth'])->group(function () {
     // Ulasan - halaman "Ulasan Saya"
     Route::get('/ulasan-saya', [UlasanController::class, 'myReviews'])->name('ulasan.my-reviews');
 
+    // --- VOUCHER ---
+    Route::prefix('voucher')->name('voucher.')->controller(VoucherClaimController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/claim/{id}', 'claim')->name('claim');
+    });
+
     // --- KERANJANG BELANJA ---
-    Route::resource('keranjang', KeranjangController::class);
+    Route::post('/keranjang/add/{produk_id}', [KeranjangController::class, 'store'])->name('keranjang.store');
+    Route::resource('keranjang', KeranjangController::class, ['except' => ['store']]);
     Route::delete('/keranjang/clear/all', [KeranjangController::class, 'clear'])->name('keranjang.clear');
     
     // --- CHECKOUT & PEMBAYARAN ---
@@ -71,27 +80,29 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/pembayaran/{id}/konfirmasi', [PaymentController::class, 'konfirmasi'])->name('pembayaran.konfirmasi');
     
     // --- ULASAN PRODUK ---
+    Route::get('/ulasan/create/{pembayaran_id}', [UlasanController::class, 'create'])->name('ulasan.create');
     Route::post('/ulasan', [UlasanController::class, 'store'])->name('ulasan.store');
     Route::delete('/ulasan/{ulasan}', [UlasanController::class, 'destroy'])->name('ulasan.destroy');
 
-    // --- AREA ADMIN (Role: Admin) ---
-    // Middleware disesuaikan dengan role Anda (misal: 'role:admin')
-    Route::middleware(['role:admin_user,admin_product'])->prefix('admin')->name('admin.')->group(function () {
+    // --- AREA ADMIN (Role: admin_user dan admin_produk) ---
+    Route::middleware(['role:admin_user,admin_produk'])->prefix('admin')->name('admin.')->group(function () {
         
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         
-        // Manajemen Produk (CRUD) - Konsisten menggunakan 'products'
-        Route::resource('products', ProductController::class);
+        // Manajemen Produk (CRUD)
+        Route::prefix('manage')->name('products.')->group(function () {
+            Route::get('products', [ProductController::class, 'index'])->name('index');
+            Route::get('products/create', [ProductController::class, 'create'])->name('create');
+            Route::post('products', [ProductController::class, 'store'])->name('store');
+            Route::get('products/{product}', [ProductController::class, 'show'])->name('show');
+            Route::get('products/{product}/edit', [ProductController::class, 'edit'])->name('edit');
+            Route::put('products/{product}', [ProductController::class, 'update'])->name('update');
+            Route::delete('products/{product}', [ProductController::class, 'destroy'])->name('destroy');
+        });
         
         // Manajemen Pesanan
         Route::resource('pesanan', PesananController::class);
         Route::post('/pesanan/{id}/status', [PesananController::class, 'updateStatus'])->name('pesanan.updateStatus');
-
-        // Manajemen User
-        Route::resource('users', UserController::class);
-        
-        // Manajemen Voucher
-        Route::resource('vouchers', VoucherController::class);
 
         // Manajemen komponen custom buket (bunga, filler, daun, kertas)
         Route::prefix('custom')->group(function () {
@@ -132,17 +143,23 @@ Route::middleware(['auth'])->group(function () {
         Route::prefix('laporan')->name('laporan.')->controller(LaporanPenjualanController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/katalog', 'katalog')->name('katalog');
-            Route::get('/custom', 'custom')->name('custom');
             Route::get('/keseluruhan', 'keseluruhan')->name('keseluruhan');
 
             Route::get('/data-katalog', 'getLaporanKatalog')->name('getLaporanKatalog');
-            Route::get('/data-custom', 'getLaporanCustom')->name('getLaporanCustom');
             Route::get('/data-keseluruhan', 'getLaporanKeseluruhan')->name('getLaporanKeseluruhan');
 
             Route::post('/cetak-katalog', 'cetakKatalog')->name('cetakKatalog');
-            Route::post('/cetak-custom', 'cetakCustom')->name('cetakCustom');
             Route::post('/cetak-keseluruhan', 'cetakKeseluruhan')->name('cetakKeseluruhan');
         });
+    });
+
+    // --- AREA ADMIN USER ONLY (Manajemen User & Voucher) ---
+    Route::middleware(['role:admin_user'])->prefix('admin')->name('admin.')->group(function () {
+        // Manajemen User
+        Route::resource('users', UserController::class);
+        
+        // Manajemen Voucher
+        Route::resource('vouchers', VoucherController::class);
     });
 
     // --- AREA PEMBELI (Role: Pembeli) ---
