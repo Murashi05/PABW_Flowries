@@ -1,5 +1,6 @@
 @extends('layouts.app')
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 @section('content')
   <div class="flex-1 p-8">
@@ -47,6 +48,8 @@
 
 @endsection
 =======
+=======
+>>>>>>> f009adede7542c2b88ffc04a823afdf4fd1c1e23
 @section('title', 'Kelola Voucher Saya')
 
 @section('content')
@@ -152,4 +155,3 @@
         </div>
     </div>
 @endsection
->>>>>>> f009adede7542c2b88ffc04a823afdf4fd1c1e23
