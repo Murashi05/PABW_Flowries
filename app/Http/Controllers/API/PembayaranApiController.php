@@ -264,20 +264,37 @@ class PembayaranApiController extends Controller
      */
     public function updateStatus(Request $request, $id)
     {
-        // Check if user is admin
-        if ($request->user()->role !== 'admin') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized',
-            ], 403);
-        }
-
         try {
             $validated = $request->validate([
-                'status' => 'required|string|in:pending,confirmed,shipped,completed,cancelled',
+                'status' => 'required|string|in:pending,confirmed,shipped,completed,selesai,cancelled',
             ]);
 
             $pembayaran = Pembayaran::findOrFail($id);
+            
+            // Pembeli hanya bisa ubah jadi "selesai" (confirm barang diterima)
+            // Admin bisa ubah ke status apapun
+            if ($request->user()->role === 'pembeli') {
+                if ($validated['status'] !== 'selesai') {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Pembeli hanya bisa mengubah status jadi selesai',
+                    ], 403);
+                }
+                
+                // Pembeli hanya bisa ubah pembayaran mereka sendiri
+                if ($pembayaran->user_id !== $request->user()->id) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Unauthorized',
+                    ], 403);
+                }
+            } elseif (!in_array($request->user()->role, ['admin', 'admin_produk', 'admin_user'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized',
+                ], 403);
+            }
+
             $pembayaran->update(['status' => $validated['status']]);
 
             return response()->json([

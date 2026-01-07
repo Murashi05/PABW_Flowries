@@ -26,4 +26,11 @@ class PesananKatalog extends Model
     {
         return $this->belongsTo(Product::class, 'produk_id');
     }
+
+    public function user()
+    {
+        // Relasi dummy untuk kompatibilitas - sebenarnya menggunakan nama_pelanggan
+        // Jika di masa depan ada user_id, relasi ini akan bekerja
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }

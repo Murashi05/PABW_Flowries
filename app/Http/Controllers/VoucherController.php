@@ -20,7 +20,7 @@ class VoucherController extends Controller
             'valid_until' => 'required|date'
         ]);
         Voucher::create($data);
-        return redirect()->route('vouchers.index')->with('success', 'Voucher dibuat.');
+        return redirect()->route('admin.vouchers.index')->with('success', 'Voucher dibuat.');
     }
 
     public function edit(Voucher $voucher) { return view('vouchers.form', compact('voucher')); }
@@ -33,11 +33,11 @@ class VoucherController extends Controller
             'valid_until' => 'required|date'
         ]);
         $voucher->update($data);
-        return redirect()->route('vouchers.index')->with('success', 'Voucher diperbarui.');
+        return redirect()->route('admin.vouchers.index')->with('success', 'Voucher diperbarui.');
     }
 
     public function destroy(Voucher $voucher) {
         $voucher->delete();
-        return redirect()->route('vouchers.index')->with('success', 'Voucher dihapus.');
+        return redirect()->route('admin.vouchers.index')->with('success', 'Voucher dihapus.');
     }
 }

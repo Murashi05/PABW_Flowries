@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('ulasan', function (Blueprint $table) {
-            // Ensure unique constraint for pembayaran_id (no prior unique index expected)
+            // Only pembayaran_id should be unique, not (user_id, produk_id)
+            // Users should be able to rate same product multiple times from different purchases
             $table->unique(['pembayaran_id'], 'unique_pembayaran_ulasan');
         });
     }
@@ -24,7 +25,6 @@ return new class extends Migration
     {
         Schema::table('ulasan', function (Blueprint $table) {
             $table->dropUnique('unique_pembayaran_ulasan');
-            $table->unique(['user_id', 'produk_id'], 'unique_user_produk');
         });
     }
 };

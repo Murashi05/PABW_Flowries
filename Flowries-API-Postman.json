@@ -1,0 +1,717 @@
+{
+  "info": {
+    "_postman_id": "flowries-api-collection",
+    "name": "Flowries API Collection",
+    "description": "API endpoints untuk aplikasi Flowries Bouquets",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\",\n  \"role\": \"pembeli\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logout"]
+            }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Updated\",\n  \"phone_number\": \"08123456789\",\n  \"address\": \"Jl. Merdeka No. 123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Products",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/Product",
+              "host": ["{{base_url}}"],
+              "path": ["api", "Product"]
+            }
+          }
+        },
+        {
+          "name": "Get Product by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/Product/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "Product", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Products by Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/Product/kategori/katalog",
+              "host": ["{{base_url}}"],
+              "path": ["api", "Product", "kategori", "katalog"]
+            }
+          }
+        },
+        {
+          "name": "Search Products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/Product-search/query/buket",
+              "host": ["{{base_url}}"],
+              "path": ["api", "Product-search", "query", "buket"]
+            }
+          }
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_buket\": \"Buket Premium\",\n  \"deskripsi\": \"Buket bunga premium yang indah\",\n  \"harga\": 500000,\n  \"kategori\": \"katalog\",\n  \"stok\": 10\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Product",
+              "host": ["{{base_url}}"],
+              "path": ["api", "Product"]
+            }
+          }
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_buket\": \"Buket Premium Updated\",\n  \"harga\": 550000,\n  \"stok\": 15\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Product/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "Product", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/Product/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "Product", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🛒 Keranjang",
+      "item": [
+        {
+          "name": "Get Keranjang",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/keranjang",
+              "host": ["{{base_url}}"],
+              "path": ["api", "keranjang"]
+            }
+          }
+        },
+        {
+          "name": "Add to Keranjang",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kuantitas\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/keranjang/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "keranjang", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Keranjang Item",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kuantitas\": 3\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/keranjang/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "keranjang", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Keranjang Item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/keranjang/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "keranjang", "1"]
+            }
+          }
+        },
+        {
+          "name": "Clear All Keranjang",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/keranjang-clear/all",
+              "host": ["{{base_url}}"],
+              "path": ["api", "keranjang-clear", "all"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💰 Pembayaran",
+      "item": [
+        {
+          "name": "Get All Pembayaran",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/pembayaran",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pembayaran"]
+            }
+          }
+        },
+        {
+          "name": "Get Pembayaran by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/pembayaran/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pembayaran", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Pembayaran History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/pembayaran-riwayat/history",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pembayaran-riwayat", "history"]
+            }
+          }
+        },
+        {
+          "name": "Create Pembayaran",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_pengguna\": \"John Doe\",\n  \"total_pembayaran\": 500000,\n  \"metode_pembayaran\": \"transfer\",\n  \"status\": \"Menunggu Pembayaran\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pembayaran",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pembayaran"]
+            }
+          }
+        },
+        {
+          "name": "Update Pembayaran Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Pembayaran Dikonfirmasi\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pembayaran-status/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pembayaran-status", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "⭐ Ulasan",
+      "item": [
+        {
+          "name": "Get All Ulasan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ulasan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ulasan"]
+            }
+          }
+        },
+        {
+          "name": "Get Ulasan by Product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ulasan-Product/Product/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ulasan-Product", "Product", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get My Reviews",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ulasan-saya/my-reviews",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ulasan-saya", "my-reviews"]
+            }
+          }
+        },
+        {
+          "name": "Create Ulasan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 1,\n  \"rating\": 5,\n  \"review\": \"Bunga sangat indah dan segar!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ulasan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ulasan"]
+            }
+          }
+        },
+        {
+          "name": "Update Ulasan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 4,\n  \"review\": \"Bunga indah tapi sedikit kurang segar\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ulasan/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ulasan", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Ulasan",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ulasan/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ulasan", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🌸 Custom Components",
+      "item": [
+        {
+          "name": "Get All Bunga",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/bunga",
+              "host": ["{{base_url}}"],
+              "path": ["api", "bunga"]
+            }
+          }
+        },
+        {
+          "name": "Get All Filler",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/filler",
+              "host": ["{{base_url}}"],
+              "path": ["api", "filler"]
+            }
+          }
+        },
+        {
+          "name": "Get All Daun",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/daun",
+              "host": ["{{base_url}}"],
+              "path": ["api", "daun"]
+            }
+          }
+        },
+        {
+          "name": "Get All Kertas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/kertas",
+              "host": ["{{base_url}}"],
+              "path": ["api", "kertas"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Laporan",
+      "item": [
+        {
+          "name": "Get Laporan Katalog",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/laporan/katalog?periode=2026-01",
+              "host": ["{{base_url}}"],
+              "path": ["api", "laporan", "katalog"],
+              "query": [
+                {
+                  "key": "periode",
+                  "value": "2026-01"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Laporan Custom",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/laporan/custom?periode=2026-01",
+              "host": ["{{base_url}}"],
+              "path": ["api", "laporan", "custom"],
+              "query": [
+                {
+                  "key": "periode",
+                  "value": "2026-01"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Laporan Keseluruhan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/laporan/keseluruhan?periode=2026-01",
+              "host": ["{{base_url}}"],
+              "path": ["api", "laporan", "keseluruhan"],
+              "query": [
+                {
+                  "key": "periode",
+                  "value": "2026-01"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔧 System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "health"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

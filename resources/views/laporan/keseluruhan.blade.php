@@ -1,62 +1,60 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('content')
-    <div class="mb-6">
-        <a href="{{ route('laporan.index') }}" class="text-purple-600 hover:text-purple-700 font-semibold flex items-center mb-4">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-                </svg>
+    <div class="container mx-auto px-4 py-8">
+        <div class="mb-6">
+            <a href="{{ route('admin.laporan.index') }}" class="text-pink-600 hover:text-pink-700 font-semibold flex items-center mb-4">
+                <i class="fas fa-arrow-left mr-2"></i>
                 Kembali ke Laporan Penjualan
             </a>
-            <h1 class="text-3xl font-bold text-purple-700">Laporan Penjualan Keseluruhan</h1>
+            <h1 class="text-3xl font-bold text-gray-800">Laporan Penjualan Keseluruhan</h1>
         </div>
 
-        <div class="bg-white rounded-lg shadow-lg p-6">
-            <div class="mb-6">
-                <label for="periode" class="block text-sm font-bold text-gray-700 mb-2">Pilih Periode (Bulan-Tahun)</label>
-                <select id="periode" class="w-full md:w-64 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-600">
-                    <option value="">-- Pilih Periode --</option>
-                    @foreach ($months as $key => $label)
-                        <option value="{{ $key }}" {{ $key === now()->format('Y-m') ? 'selected' : '' }}>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
+        <div class="bg-white rounded-lg shadow-lg p-6 border border-pink-100">
+            <label for="periode" class="block text-sm font-bold text-gray-700 mb-2">Pilih Periode (Bulan-Tahun)</label>
+            <select id="periode" class="w-full md:w-64 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-pink-600">
+                <option value="">-- Pilih Periode --</option>
+                @foreach ($months as $key => $label)
+                    <option value="{{ $key }}" {{ $key === now()->format('Y-m') ? 'selected' : '' }}>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
 
-            <div id="reportContent" class="hidden">
-                <div class="border-t pt-6">
-                    <!-- Informasi Laporan -->
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                        <div class="bg-purple-50 p-4 rounded-lg">
-                            <p class="text-gray-600 text-sm">Periode Laporan</p>
-                            <p id="periodeDisplay" class="text-2xl font-bold text-purple-600">-</p>
-                        </div>
-                        <div class="bg-pink-50 p-4 rounded-lg">
-                            <p class="text-gray-600 text-sm">Total Produk Terjual</p>
-                            <p id="jumlahProduk" class="text-2xl font-bold text-pink-600">-</p>
-                        </div>
-                        <div class="bg-green-50 p-4 rounded-lg">
-                            <p class="text-gray-600 text-sm">Penghasilan Total</p>
-                            <p id="totalPenghasilan" class="text-2xl font-bold text-green-600">Rp -</p>
-                        </div>
-                        <div class="bg-orange-50 p-4 rounded-lg">
-                            <p class="text-gray-600 text-sm">Produk Terlaris</p>
-                            <p id="produkTerlaris" class="text-lg font-bold text-orange-600">-</p>
-                        </div>
+        <div id="reportContent" class="hidden mt-8">
+            <div class="border-t pt-6">
+                <!-- Informasi Laporan -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-pink-50 p-4 rounded-lg border border-pink-200">
+                        <p class="text-gray-600 text-sm">Periode Laporan</p>
+                        <p id="periodeDisplay" class="text-2xl font-bold text-pink-600">-</p>
                     </div>
+                    <div class="bg-pink-50 p-4 rounded-lg border border-pink-200">
+                        <p class="text-gray-600 text-sm">Total Produk Terjual</p>
+                        <p id="jumlahProduk" class="text-2xl font-bold text-pink-600">-</p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                        <p class="text-gray-600 text-sm">Penghasilan Total</p>
+                        <p id="totalPenghasilan" class="text-2xl font-bold text-green-600">Rp -</p>
+                    </div>
+                    <div class="bg-orange-50 p-4 rounded-lg border border-orange-200">
+                        <p class="text-gray-600 text-sm">Produk Terlaris</p>
+                        <p id="produkTerlaris" class="text-lg font-bold text-orange-600">-</p>
+                    </div>
+                </div>
 
-                    <!-- Catatan -->
-                    <div class="mb-8">
-                        <label for="catatan" class="block text-sm font-bold text-gray-700 mb-2">Catatan (Opsional)</label>
-                        <textarea id="catatan" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-600" placeholder="Tambahkan catatan sebelum mencetak laporan..."></textarea>
-                    </div>
+                <!-- Catatan -->
+                <div class="mb-8">
+                    <label for="catatan" class="block text-sm font-bold text-gray-700 mb-2">Catatan (Opsional)</label>
+                    <textarea id="catatan" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-pink-600" placeholder="Tambahkan catatan sebelum mencetak laporan..."></textarea>
+                </div>
 
                     <!-- Tab Pesanan -->
                     <div class="mb-8">
                         <div class="flex border-b mb-4">
-                            <button class="tabBtn active px-6 py-2 border-b-2 border-purple-600 text-purple-600 font-semibold" data-tab="katalog">
+                            <button class="tabBtn active px-6 py-2 border-b-2 border-pink-600 text-pink-600 font-semibold" data-tab="katalog">
                                 Pesanan Katalog
                             </button>
-                            <button class="tabBtn px-6 py-2 text-gray-600 font-semibold hover:text-purple-600" data-tab="custom">
+                            <button class="tabBtn px-6 py-2 text-gray-600 font-semibold hover:text-pink-600" data-tab="custom">
                                 Pesanan Custom
                             </button>
                         </div>
@@ -89,7 +87,7 @@
                             <h3 class="text-lg font-bold text-gray-800 mb-4">Detail Pesanan Custom</h3>
                             <div class="overflow-x-auto">
                                 <table class="w-full border-collapse border border-gray-300">
-                                    <thead class="bg-blue-100">
+                                    <thead class="bg-pink-100">
                                         <tr>
                                             <th class="border border-gray-300 px-4 py-2 text-left">No</th>
                                             <th class="border border-gray-300 px-4 py-2 text-left">Pelanggan</th>
@@ -140,8 +138,8 @@ document.querySelectorAll('.tabBtn').forEach(btn => {
         
         document.querySelectorAll('.tabContent').forEach(t => t.classList.add('hidden'));
         
-        this.classList.add('active', 'border-b-2', 'border-purple-600', 'text-purple-600');
-        this.classList.remove('text-gray-600');
+        this.classList.add('active', 'border-b-2', 'border-pink-600', 'text-pink-600');
+        this.classList.remove('text-gray-600', 'hover:text-pink-600');
         
         const tabId = this.getAttribute('data-tab');
         document.getElementById(`tab-${tabId}`).classList.remove('hidden');
@@ -155,7 +153,7 @@ document.getElementById('periode').addEventListener('change', function() {
         return;
     }
 
-    fetch(`{{ route('laporan.getLaporanKeseluruhan') }}?periode=${this.value}`)
+    fetch(`{{ route('admin.laporan.getLaporanKeseluruhan') }}?periode=${this.value}`)
         .then(response => response.json())
         .then(data => {
             document.getElementById('periodeDisplay').textContent = data.periode;
@@ -171,7 +169,7 @@ document.getElementById('periode').addEventListener('change', function() {
                     <td class="border border-gray-300 px-4 py-2">${pesanan.produk.nama_buket}</td>
                     <td class="border border-gray-300 px-4 py-2">${pesanan.nama_pelanggan}</td>
                     <td class="border border-gray-300 px-4 py-2 text-center">${pesanan.jumlah}</td>
-                    <td class="border border-gray-300 px-4 py-2 text-right">Rp ${new Intl.NumberFormat('id-ID').format(pesanan.total)}</td>
+                    <td class="border border-gray-300 px-4 py-2 text-right">Rp ${new Intl.NumberFormat('id-ID').format(pesanan.subtotal)}</td>
                 </tr>`;
             });
             document.getElementById('tablekatalog').innerHTML = htmlKatalog || '<tr><td colspan="5" class="border border-gray-300 px-4 py-2 text-center text-gray-500">Tidak ada data pesanan katalog</td></tr>';
@@ -210,7 +208,7 @@ function cetakLaporan(tipe) {
     
     const form = document.createElement('form');
     form.method = 'POST';
-    form.action = `{{ route('laporan.cetakKeseluruhan') }}`;
+    form.action = `{{ route('admin.laporan.cetakKeseluruhan') }}`;
     
     const input1 = document.createElement('input');
     input1.type = 'hidden';

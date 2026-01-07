@@ -128,7 +128,7 @@
         <i class="fas fa-shopping-cart text-6xl text-gray-300 mb-4"></i>
         <h3 class="text-2xl text-gray-500 font-medium mb-4">Keranjang Belanja Kosong</h3>
         <p class="text-gray-400 mb-8">Yuk, tambahkan produk favorit Anda ke keranjang!</p>
-        <a href="{{ route('products.index') }}" class="bg-pink-600 text-white px-8 py-3 rounded-lg hover:bg-pink-700 transition font-semibold text-lg border border-pink-700">
+        <a href="{{ route('katalog') }}" class="bg-pink-600 text-white px-8 py-3 rounded-lg hover:bg-pink-700 transition font-semibold text-lg border border-pink-700">
             <i class="fas fa-store mr-3"></i>Mulai Belanja
         </a>
     </div>
