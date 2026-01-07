@@ -197,7 +197,7 @@
 
 <script>
 function updateTotal() {
-    const subtotal = {{ $total_keranjang }};
+    const subtotal = parseInt(document.getElementById('subtotal').value);
     const voucherSelect = document.getElementById('voucher_id');
     const selectedOption = voucherSelect.options[voucherSelect.selectedIndex];
     const discount = selectedOption.getAttribute('data-discount') ? parseInt(selectedOption.getAttribute('data-discount')) : 0;
