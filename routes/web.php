@@ -1,7 +1,3 @@
-
-Sorotan folder
-Konfigurasi routing aplikasi web dan API mencakup alur otentikasi, produk, keranjang, pembayaran, ulasan, dan manajemen admin.
-
 <?php
 
 use Illuminate\Support\Facades\Route;
