@@ -25,6 +25,6 @@ class PembayaranKeranjang extends Model
 
     public function produk()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class, 'produk_id');
     }
 }

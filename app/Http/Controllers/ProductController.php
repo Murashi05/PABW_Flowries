@@ -5,14 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Ulasan;
 
 class ProductController extends Controller
 {
     // Helper untuk cek akses admin Product
     private function checkProductAdmin() {
-        if (Auth::user()->role !== 'admin_product') {
-            abort(403, 'Akses Ditolak. Hanya Admin Product yang boleh mengubah data ini.');
+        if (Auth::user()->role !== 'admin_produk') {
+            abort(403, 'Akses Ditolak. Hanya Admin Produk yang boleh mengubah data ini.');
         }
     }
 
@@ -30,11 +31,19 @@ class ProductController extends Controller
             'deskripsi' => 'nullable|string',
             'kategori' => 'required|string|max:100',
             'stok' => 'required|integer|min:0',
-            'gambar' => 'nullable|string'
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048'
         ]);
 
+        // Handle file upload
+        if ($request->hasFile('gambar')) {
+            $file = $request->file('gambar');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $path = $file->storeAs('uploads', $filename, 'public');
+            $data['gambar'] = '/storage/' . $path;
+        }
+
         Product::create($data);
-        return redirect()->route('products.index')->with('success', 'Produk berhasil dibuat.');
+        return redirect()->route('admin.products.index')->with('success', 'Produk berhasil dibuat.');
     }
 
     public function edit(Product $product) {
@@ -50,17 +59,33 @@ class ProductController extends Controller
             'deskripsi' => 'nullable|string',
             'kategori' => 'required|string|max:100',
             'stok' => 'required|integer|min:0',
-            'gambar' => 'nullable|string'
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048'
         ]);
 
+        // Handle file upload
+        if ($request->hasFile('gambar')) {
+            // Delete old image if exists
+            if ($product->gambar) {
+                $oldPath = str_replace('/storage/', '', $product->gambar);
+                if (Storage::disk('public')->exists($oldPath)) {
+                    Storage::disk('public')->delete($oldPath);
+                }
+            }
+            
+            $file = $request->file('gambar');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $path = $file->storeAs('uploads', $filename, 'public');
+            $data['gambar'] = '/storage/' . $path;
+        }
+
         $product->update($data);
-        return redirect()->route('products.index')->with('success', 'Produk diperbarui.');
+        return redirect()->route('admin.products.index')->with('success', 'Produk diperbarui.');
     }
 
     public function destroy(Product $product) {
         $this->checkProductAdmin();
         $product->delete();
-        return redirect()->route('products.index')->with('success', 'Produk dihapus.');
+        return redirect()->route('admin.products.index')->with('success', 'Produk dihapus.');
     }
 
 
@@ -114,8 +139,23 @@ class ProductController extends Controller
         return view('home', compact('best_sellers', 'products'));
     }
 
-    // READ - Menampilkan semua Product
+    // READ - Menampilkan semua Product untuk Admin
     public function index()
+    {
+        $this->checkProductAdmin();
+        $produk_list = Product::all();
+        $kategori_list = Product::select('kategori')->distinct()->get();
+        
+        // Stats untuk admin products
+        $totalProduk = Product::count();
+        $totalPesanan = \App\Models\PesananKatalog::count();
+        $totalStok = Product::sum('stok');
+
+        return view('admin.products.index', compact('produk_list', 'kategori_list', 'totalProduk', 'totalPesanan', 'totalStok'));
+    }
+
+    // READ - Menampilkan semua Product untuk Pembeli (Katalog)
+    public function katalog()
     {
         $produk_list = Product::all();
         $kategori_list = Product::select('kategori')->distinct()->get();

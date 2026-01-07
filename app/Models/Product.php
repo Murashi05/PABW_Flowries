@@ -25,17 +25,12 @@ class Product extends Model
 
     public function pembayaranKeranjangs()
     {
-        return $this->hasMany(PembayaranKeranjang::class);
+        return $this->hasMany(PembayaranKeranjang::class, 'produk_id');
     }
 
     public function ulasans()
     {
         return $this->hasMany(Ulasan::class);
-    }
-
-    public function getTerjualAttribute()
-    {
-        return $this->pembayaranKeranjangs()->sum('quantity') ?: 0;
     }
 
     public function getTotalUlasanAttribute()

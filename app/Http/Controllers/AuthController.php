@@ -28,7 +28,7 @@ class AuthController extends Controller
             
             // Redirect langsung berdasarkan role
             if (Auth::user()->role == 'pembeli') {
-                return redirect()->route('user.home')->with('success', 'Login berhasil! Selamat datang kembali, ' . Auth::user()->name );
+                return redirect()->route('products.index')->with('success', 'Login berhasil! Selamat datang kembali, ' . Auth::user()->name );
             }
             return redirect()->route('admin.dashboard')->with('success', 'Login berhasil! Selamat datang kembali, ' . Auth::user()->name );
         }

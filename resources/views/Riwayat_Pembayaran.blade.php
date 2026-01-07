@@ -60,21 +60,33 @@
                             <div>
                                 <span class="text-gray-600">Status:</span>
                                 <div class="mt-1">
-                                    @if($pembayaran->status == 'selesai')
+                                    @if($pembayaran->status == 'Pesanan Selesai')
                                         <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
-                                            <i class="fas fa-check-circle mr-1"></i>Selesai
+                                            <i class="fas fa-check-circle mr-1"></i>Pesanan Selesai
                                         </span>
-                                    @elseif($pembayaran->status == 'diproses')
+                                    @elseif($pembayaran->status == 'Pesanan Diterima')
+                                        <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
+                                            <i class="fas fa-box mr-1"></i>Pesanan Diterima
+                                        </span>
+                                    @elseif($pembayaran->status == 'Pesanan Dikirim')
+                                        <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-medium">
+                                            <i class="fas fa-truck mr-1"></i>Pesanan Dikirim
+                                        </span>
+                                    @elseif($pembayaran->status == 'Pembayaran Dikonfirmasi')
                                         <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
-                                            <i class="fas fa-spinner mr-1"></i>Diproses
+                                            <i class="fas fa-check mr-1"></i>Pembayaran Dikonfirmasi
                                         </span>
-                                    @elseif($pembayaran->status == 'menunggu')
+                                    @elseif($pembayaran->status == 'Menunggu Pembayaran')
                                         <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">
-                                            <i class="fas fa-clock mr-1"></i>Menunggu
+                                            <i class="fas fa-clock mr-1"></i>Menunggu Pembayaran
+                                        </span>
+                                    @elseif($pembayaran->status == 'Pesanan Dibatalkan')
+                                        <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">
+                                            <i class="fas fa-times-circle mr-1"></i>Pesanan Dibatalkan
                                         </span>
                                     @else
-                                        <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">
-                                            <i class="fas fa-times-circle mr-1"></i>Dibatalkan
+                                        <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm font-medium">
+                                            {{ $pembayaran->status ?? 'Status Tidak Diketahui' }}
                                         </span>
                                     @endif
                                 </div>
@@ -141,33 +153,36 @@
                 <div class="mb-6">
                     <h4 class="font-semibold text-gray-800 mb-3">Aksi</h4>
                     <div class="space-y-2 flex flex-wrap gap-2">
-                        @if($pembayaran->status != 'selesai' && $pembayaran->status != 'dibatalkan')
+                        <!-- Konfirmasi Terima - Hanya muncul jika Pesanan Dikirim -->
+                        @if($pembayaran->status === 'Pesanan Dikirim')
                         <form action="{{ route('pembayaran.konfirmasi', $pembayaran->id) }}" method="POST" class="inline">
                             @csrf
                             @method('PUT')
                             <button type="submit" 
-                                    onclick="return confirm('Apakah Anda yakin pesanan sudah selesai diterima?')"
+                                    onclick="return confirm('Apakah Anda yakin pesanan sudah diterima dengan baik?')"
                                     class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition duration-300 flex items-center justify-center">
-                                <i class="fas fa-check-circle mr-2"></i>Konfirmasi Pesanan Selesai
+                                <i class="fas fa-check-circle mr-2"></i>Konfirmasi Pesanan Diterima
                             </button>
                         </form>
                         @endif
 
-                        @if($pembayaran->status == 'selesai' && !$pembayaran->ulasan)
+                        <!-- Tambah Ulasan - Hanya muncul jika Pesanan Selesai dan belum ada ulasan -->
+                        @if($pembayaran->status === 'Pesanan Selesai' && !$pembayaran->ulasan)
                         <a href="{{ route('ulasan.create', $pembayaran->id) }}" 
                            class="bg-flowries-pink text-white px-4 py-2 rounded-lg hover:bg-pink-600 transition duration-300 inline-flex items-center justify-center">
                             <i class="fas fa-star mr-2"></i>Tambah Ulasan
                         </a>
-                        @elseif($pembayaran->status != 'selesai' && !$pembayaran->ulasan)
+                        @elseif($pembayaran->status !== 'Pesanan Selesai' && !$pembayaran->ulasan && $pembayaran->status !== 'Pesanan Dibatalkan')
                         <button type="button" 
                                 disabled
+                                title="Tersedia setelah pesanan selesai diterima"
                                 class="bg-gray-300 text-gray-600 px-4 py-2 rounded-lg cursor-not-allowed flex items-center justify-center">
                             <i class="fas fa-star mr-2"></i>Tambah Ulasan
                         </button>
                         @endif
                     </div>
-                    @if($pembayaran->status != 'selesai' && !$pembayaran->ulasan)
-                    <p class="text-xs text-gray-500 mt-2">Tersedia setelah pesanan selesai diterima</p>
+                    @if($pembayaran->status !== 'Pesanan Selesai' && $pembayaran->status !== 'Pesanan Dibatalkan' && !$pembayaran->ulasan)
+                    <p class="text-xs text-gray-500 mt-2">Ulasan tersedia setelah pesanan dikirim dan diterima</p>
                     @endif
                 </div>
 

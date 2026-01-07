@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Keranjang;
 use App\Models\Product;
+use Illuminate\Support\Facades\Auth;
 
 class KeranjangController extends Controller
 {
@@ -12,7 +13,7 @@ class KeranjangController extends Controller
     public function index()
     {
         $keranjang_list = Keranjang::with('produk')
-            ->where('user_id', session('user_id'))
+            ->where('user_id', Auth::id())
             ->get();
             
         $total_keranjang = $keranjang_list->sum('subtotal');
@@ -25,7 +26,7 @@ class KeranjangController extends Controller
     public function show($id)
     {
         $keranjang = Keranjang::with('produk')
-            ->where('user_id', session('user_id'))
+            ->where('user_id', Auth::id())
             ->findOrFail($id);
             
         return view('keranjang.show', compact('keranjang'));
@@ -35,7 +36,7 @@ class KeranjangController extends Controller
     public function edit($id)
     {
         $keranjang = Keranjang::with('produk')
-            ->where('user_id', session('user_id'))
+            ->where('user_id', Auth::id())
             ->findOrFail($id);
             
         return view('keranjang.edit', compact('keranjang'));
@@ -45,7 +46,7 @@ class KeranjangController extends Controller
     public function store(Request $request, $produk_id)
     {
         // Check if user is logged in
-        if (!session('user_id')) {
+        if (!Auth::check()) {
             return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu untuk menambah produk ke keranjang');
         }
 
@@ -56,7 +57,7 @@ class KeranjangController extends Controller
         ]);
 
         // Cek apakah item sudah ada di keranjang
-        $existingItem = Keranjang::where('user_id', session('user_id'))
+        $existingItem = Keranjang::where('user_id', Auth::id())
             ->where('produk_id', $produk_id)
             ->first();
 
@@ -70,7 +71,7 @@ class KeranjangController extends Controller
 
         Keranjang::create([
             'produk_id' => $produk_id,
-            'user_id' => session('user_id'),
+            'user_id' => Auth::id(),
             'quantity' => $request->quantity,
             'subtotal' => $request->quantity * $produk->harga,
         ]);
@@ -82,7 +83,7 @@ class KeranjangController extends Controller
     public function update(Request $request, $id)
     {
         $keranjang = Keranjang::with('produk')
-            ->where('user_id', session('user_id'))
+            ->where('user_id', Auth::id())
             ->findOrFail($id);
 
         $request->validate([
@@ -99,7 +100,7 @@ class KeranjangController extends Controller
     // DELETE - Menghapus item dari keranjang
     public function destroy($id)
     {
-        $keranjang = Keranjang::where('user_id', session('user_id'))
+        $keranjang = Keranjang::where('user_id', Auth::id())
             ->findOrFail($id);
             
         $nama_produk = $keranjang->produk->nama_buket;
@@ -111,8 +112,8 @@ class KeranjangController extends Controller
     // DELETE - Kosongkan seluruh keranjang
     public function clear()
     {
-        $itemCount = Keranjang::where('user_id', session('user_id'))->count();
-        Keranjang::where('user_id', session('user_id'))->delete();
+        $itemCount = Keranjang::where('user_id', Auth::id())->count();
+        Keranjang::where('user_id', Auth::id())->delete();
         
         return redirect()->route('keranjang.index')->with('success', "{$itemCount} item berhasil dihapus dari keranjang!");
     }

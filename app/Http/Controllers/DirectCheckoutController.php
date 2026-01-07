@@ -11,7 +11,7 @@ class DirectCheckoutController extends Controller
     {
         // Validate input
         $request->validate([
-            'produk_id' => 'required|integer|exists:produks,id',
+            'produk_id' => 'required|integer|exists:products,id',
             'quantity' => 'required|integer|min:1'
         ]);
 

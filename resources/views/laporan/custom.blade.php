@@ -98,7 +98,7 @@ document.getElementById('periode').addEventListener('change', function() {
         return;
     }
 
-    fetch(`{{ route('laporan.getLaporanCustom') }}?periode=${this.value}`)
+    fetch(`{{ route('admin.laporan.getLaporanCustom') }}?periode=${this.value}`)
         .then(response => response.json())
         .then(data => {
             document.getElementById('periodeDisplay').textContent = data.periode;
@@ -139,7 +139,7 @@ function cetakLaporan(tipe) {
     
     const form = document.createElement('form');
     form.method = 'POST';
-    form.action = `{{ route('laporan.cetakCustom') }}`;
+    form.action = `{{ route('admin.laporan.cetakCustom') }}`;
     
     const input1 = document.createElement('input');
     input1.type = 'hidden';

@@ -121,4 +121,45 @@ class ProductController extends Controller
             ], 500);
         }
     }
+
+    public function search($query)
+    {
+        try {
+            $products = Product::where('nama_buket', 'LIKE', '%' . $query . '%')
+                ->orWhere('deskripsi', 'LIKE', '%' . $query . '%')
+                ->orWhere('kategori', 'LIKE', '%' . $query . '%')
+                ->get();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Hasil pencarian produk',
+                'data' => $products
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error: ' . $e->getMessage(),
+                'data' => null
+            ], 500);
+        }
+    }
+
+    public function byKategori($kategori)
+    {
+        try {
+            $products = Product::where('kategori', $kategori)->get();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Produk kategori ' . $kategori,
+                'data' => $products
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error: ' . $e->getMessage(),
+                'data' => null
+            ], 500);
+        }
+    }
 }

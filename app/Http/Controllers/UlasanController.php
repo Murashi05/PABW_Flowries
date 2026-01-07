@@ -15,17 +15,17 @@ class UlasanController extends Controller
         $pembayaran = Pembayaran::with('produk')
             ->where('id', $pembayaran_id)
             ->where('user_id', auth()->id())
-            ->where('status', 'selesai')
+            ->whereIn('status', ['Pesanan Selesai', 'selesai'])
             ->first();
 
         if (!$pembayaran) {
-            return redirect()->route('user.riwayat')
+            return redirect()->route('riwayat.pembayaran')
                 ->with('error', 'Pembayaran tidak ditemukan atau belum selesai.');
         }
 
         // Cek apakah pembayaran memiliki Product_id
         if (!$pembayaran->produk_id) {
-            return redirect()->route('user.riwayat')
+            return redirect()->route('riwayat.pembayaran')
                 ->with('error', 'Pembayaran ini tidak memiliki produk. Tidak dapat memberikan ulasan.');
         }
             
@@ -50,7 +50,7 @@ class UlasanController extends Controller
         // Verifikasi pembayaran milik user
         $pembayaran = Pembayaran::where('id', $request->pembayaran_id)
             ->where('user_id', auth()->id())
-            ->where('status', 'selesai')
+            ->whereIn('status', ['Pesanan Selesai', 'selesai'])
             ->first();
 
         if (!$pembayaran) {

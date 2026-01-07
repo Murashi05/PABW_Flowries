@@ -28,7 +28,7 @@ class UserController extends Controller
         $data['password'] = Hash::make($data['password']);
         User::create($data);
         
-        return redirect()->route('users.index')->with('success', 'User baru berhasil ditambahkan.');
+        return redirect()->route('admin.users.index')->with('success', 'User baru berhasil ditambahkan.');
     }
 
     public function edit(User $user) { return view('users.form', compact('user')); }
@@ -53,7 +53,7 @@ class UserController extends Controller
         }
 
         $user->update($data);
-        return redirect()->route('users.index')->with('success', 'Data user diperbarui.');
+        return redirect()->route('admin.users.index')->with('success', 'Data user diperbarui.');
     }
 
     public function destroy(User $user) {
@@ -63,11 +63,11 @@ class UserController extends Controller
         }
 
         // Proteksi: Tidak bisa hapus diri sendiri
-        if (auth()->id == $user->id) {
+        if (auth()->user()->id == $user->id) {
             return back()->with('error', 'Anda tidak bisa menghapus akun sendiri.');
         }
 
         $user->delete();
-        return redirect()->route('users.index')->with('success', 'User berhasil dihapus.');
+        return redirect()->route('admin.users.index')->with('success', 'User berhasil dihapus.');
     }
 }

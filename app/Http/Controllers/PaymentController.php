@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Pembayaran;
 use App\Models\Keranjang;
 use App\Models\Product;
+use Illuminate\Support\Facades\Auth;
 
 class PaymentController extends Controller
 {
@@ -40,7 +41,7 @@ class PaymentController extends Controller
 
             $items = Keranjang::with('produk')
                 ->whereIn('id', $selectedItems)
-                ->where('user_id', session('user_id'))
+                ->where('user_id', Auth::id())
                 ->get();
 
             if ($items->isEmpty()) {
@@ -51,11 +52,15 @@ class PaymentController extends Controller
             $checkout_type = 'cart';
         }
 
+        // Get user's claimed vouchers
+        $userVouchers = Auth::user()->vouchers()->where('valid_until', '>=', now())->get();
+
         return view('pembayaran', [
             'metode_list' => $metode_list,
             'total_keranjang' => $total_keranjang,
             'items' => $items,
-            'checkout_type' => $checkout_type
+            'checkout_type' => $checkout_type,
+            'userVouchers' => $userVouchers
         ]);
     }
 
@@ -132,7 +137,7 @@ class PaymentController extends Controller
                 if (!empty($selectedItems)) {
                     $firstItem = Keranjang::with('produk')
                         ->whereIn('id', $selectedItems)
-                        ->where('user_id', session('user_id'))
+                        ->where('user_id', Auth::id())
                         ->first();
                     if ($firstItem) {
                         $produk_id = $firstItem->produk_id;
@@ -142,7 +147,7 @@ class PaymentController extends Controller
 
             // Buat record pembayaran
             $pembayaran = Pembayaran::create([
-                'user_id' => session('user_id'),
+                'user_id' => Auth::id(),
                 'nama_pengguna' => $request->nama_pengguna,
                 'nomor_hp' => $request->nomor_hp,
                 'alamat' => $request->alamat,
@@ -189,7 +194,7 @@ class PaymentController extends Controller
                 $selectedItems = session('selected_checkout_items', []);
                 $keranjangItems = Keranjang::with('produk')
                     ->whereIn('id', $selectedItems)
-                    ->where('user_id', session('user_id'))
+                    ->where('user_id', Auth::id())
                     ->get();
 
                 // Simpan detail item ke tabel pembayaran_keranjangs sebelum menghapus
@@ -230,7 +235,7 @@ class PaymentController extends Controller
     {
         $pembayaran = Pembayaran::with('pembayaranItems.produk')
             ->where('id', $id)
-            ->where('user_id', session('user_id'))
+            ->where('user_id', Auth::id())
             ->firstOrFail();
 
         return view('pembayaran_berhasil', compact('pembayaran'));
@@ -239,7 +244,7 @@ class PaymentController extends Controller
     // Riwayat pembayaran
     public function riwayat(Request $request)
     {
-        $query = Pembayaran::where('user_id', session('user_id'));
+        $query = Pembayaran::where('user_id', Auth::id());
 
         // Filter berdasarkan status jika ada
         if ($request->has('status') && $request->status) {
@@ -272,14 +277,14 @@ class PaymentController extends Controller
     public function konfirmasi($id)
     {
         $pembayaran = Pembayaran::where('id', $id)
-            ->where('user_id', session('user_id'))
+            ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        $pembayaran->status = 'selesai';
+        $pembayaran->status = 'Pesanan Selesai';
         $pembayaran->save();
 
-        // Redirect langsung ke halaman beri ulasan
-        return redirect()->route('ulasan.create', $pembayaran->id)
-            ->with('success', 'Pesanan Anda telah dikonfirmasi selesai! Silakan berikan ulasan untuk produk yang Anda beli.');
+        // Redirect ke riwayat pembayaran
+        return redirect()->route('riwayat.pembayaran')
+            ->with('success', 'Pesanan Anda telah dikonfirmasi selesai! Sekarang Anda bisa memberikan ulasan.');
     }
 }

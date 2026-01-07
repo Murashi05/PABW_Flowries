@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Product;       // Pastikan Model Product ada
-use App\Models\PesananKatalog;       // Pastikan Model PesananKatalog ada
-use App\Models\User;          // Pastikan Model User ada
+use App\Models\Product;
+use App\Models\Pembayaran;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -15,19 +15,18 @@ class DashboardController extends Controller
     {
         // Mengambil data statistik untuk Admin
         $totalProduk = Product::count();
-        $totalPesananKatalog = PesananKatalog::count();
+        $totalPesanan = Pembayaran::count();
         $totalUser = User::where('role', 'pembeli')->count();
         
-        // Menghitung pendapatan (asumsi ada kolom 'total_harga' dan status 'selesai')
-        // Sesuaikan 'total_harga' dengan nama kolom di tabel PesananKatalog Anda (misal: 'grand_total' atau 'jumlah')
-        $pendapatan = PesananKatalog::where('status', 'selesai')->sum('total_harga'); 
+        // Menghitung pendapatan dari pesanan yang selesai
+        $pendapatan = Pembayaran::where('status', 'Pesanan Selesai')->sum('total_pembayaran');
 
-        // Mengambil 5 PesananKatalog terbaru
-        $recentOrders = PesananKatalog::with('user')->latest()->take(5)->get();
+        // Mengambil 5 Pembayaran terbaru
+        $recentOrders = Pembayaran::with('user')->latest()->take(5)->get();
 
         return view('admin.dashboard', compact(
             'totalProduk', 
-            'totalPesananKatalog', 
+            'totalPesanan', 
             'totalUser', 
             'pendapatan', 
             'recentOrders'

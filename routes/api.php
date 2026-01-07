@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\PesananKatalogApiController;
 use App\Http\Controllers\Api\PesananCustomApiController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\Api\LaporanPenjualanApiController;
+use App\Http\Middleware\CheckAdminProduk;
 
 Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
@@ -53,9 +54,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/profile', [AuthController::class, 'updateProfile']);
 
     // Product (Create, Update, Delete - Admin only)
-    Route::post('/Product', [ProductController::class, 'store']);
-    Route::put('/Product/{Product}', [ProductController::class, 'update']);
-    Route::delete('/Product/{Product}', [ProductController::class, 'destroy']);
+    Route::middleware(CheckAdminProduk::class)->group(function () {
+        Route::post('/Product', [ProductController::class, 'store']);
+        Route::put('/Product/{Product}', [ProductController::class, 'update']);
+        Route::delete('/Product/{Product}', [ProductController::class, 'destroy']);
+    });
 
     // Keranjang
     Route::get('/keranjang', [KeranjangApiController::class, 'index']);
@@ -68,7 +71,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Pembayaran
     Route::apiResource('pembayaran', PembayaranApiController::class);
     Route::get('/pembayaran-riwayat/history', [PembayaranApiController::class, 'history']);
-    Route::post('/pembayaran-status/{id}', [PembayaranApiController::class, 'updateStatus']);
+    Route::put('/pembayaran-status/{id}', [PembayaranApiController::class, 'updateStatus']);
 
     // Ulasan
     Route::post('/ulasan', [UlasanApiController::class, 'store']);
@@ -87,11 +90,7 @@ Route::get('/health', function () {
 });
 
 // ==================== Product ====================
-Route::get('/Product', [ProductController::class, 'index']);
-Route::post('/Product', [ProductController::class, 'store']);
-Route::get('/Product/{id}', [ProductController::class, 'show']);
-Route::put('/Product/{id}', [ProductController::class, 'update']);
-Route::delete('/Product/{id}', [ProductController::class, 'destroy']);
+// Note: POST Product route dipindah ke dalam protected group (lihat atas)
 
 // ==================== BUNGA ====================
 Route::get('/bunga', [BungaApiController::class, 'index']);

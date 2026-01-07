@@ -1,17 +1,16 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('content')
-    <div class="mb-6">
-        <a href="{{ route('laporan.index') }}" class="text-pink-600 hover:text-pink-700 font-semibold flex items-center mb-4">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-                </svg>
+    <div class="container mx-auto px-4 py-8">
+        <div class="mb-6">
+            <a href="{{ route('admin.laporan.index') }}" class="text-pink-600 hover:text-pink-700 font-semibold flex items-center mb-4">
+                <i class="fas fa-arrow-left mr-2"></i>
                 Kembali ke Laporan Penjualan
             </a>
-            <h1 class="text-3xl font-bold text-pink-700">Laporan Penjualan Katalog</h1>
+            <h1 class="text-3xl font-bold text-gray-800">Laporan Penjualan Katalog</h1>
         </div>
 
-        <div class="bg-white rounded-lg shadow-lg p-6">
+        <div class="bg-white rounded-lg shadow-lg p-6 border border-pink-100">
                 <label for="periode" class="block text-sm font-bold text-gray-700 mb-2">Pilih Periode (Bulan-Tahun)</label>
                 <select id="periode" class="w-full md:w-64 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-pink-600">
                     <option value="">-- Pilih Periode --</option>
@@ -21,7 +20,7 @@
                 </select>
             </div>
 
-            <div id="reportContent" class="hidden">
+            <div id="reportContent" class="hidden mt-8">
                 <div class="border-t pt-6">
                     <!-- Informasi Laporan -->
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -101,7 +100,7 @@ document.getElementById('periode').addEventListener('change', function() {
         return;
     }
 
-    fetch(`{{ route('laporan.getLaporanKatalog') }}?periode=${this.value}`)
+    fetch(`{{ route('admin.laporan.getLaporanKatalog') }}?periode=${this.value}`)
         .then(response => response.json())
         .then(data => {
             document.getElementById('periodeDisplay').textContent = data.periode;
@@ -116,7 +115,7 @@ document.getElementById('periode').addEventListener('change', function() {
                     <td class="border border-gray-300 px-4 py-2">${pesanan.produk.nama_buket}</td>
                     <td class="border border-gray-300 px-4 py-2">${pesanan.nama_pelanggan}</td>
                     <td class="border border-gray-300 px-4 py-2 text-center">${pesanan.jumlah}</td>
-                    <td class="border border-gray-300 px-4 py-2 text-right">Rp ${new Intl.NumberFormat('id-ID').format(pesanan.total)}</td>
+                    <td class="border border-gray-300 px-4 py-2 text-right">Rp ${new Intl.NumberFormat('id-ID').format(pesanan.subtotal)}</td>
                 </tr>`;
             });
             
@@ -143,7 +142,7 @@ function cetakLaporan(tipe) {
     
     const form = document.createElement('form');
     form.method = 'POST';
-    form.action = `{{ route('laporan.cetakKatalog') }}`;
+    form.action = `{{ route('admin.laporan.cetakKatalog') }}`;
     
     const input1 = document.createElement('input');
     input1.type = 'hidden';

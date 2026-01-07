@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\PesananKatalog;
-use App\Models\PesananCustom;
+use App\Models\Pembayaran;
+use App\Models\PembayaranKeranjang;
 use App\Models\Product;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -31,27 +30,43 @@ class LaporanPenjualanApiController extends Controller
 
             list($tahun, $bulan) = explode('-', $periode);
 
-            $pesanan = PesananKatalog::whereYear('created_at', $tahun)
+            // Get pembayaran yang confirmed untuk periode tertentu
+            $pembayaran = Pembayaran::whereYear('created_at', $tahun)
                 ->whereMonth('created_at', $bulan)
-                ->where('status', 'Pesanan Selesai')
-                ->with('produk')
+                ->where('status', '!=', 'pending')
+                ->with(['pembayaranItems', 'pembayaranItems.produk'])
                 ->get();
 
-            $jumlahProduct = $pesanan->sum('jumlah');
-            $totalPenghasilan = $pesanan->sum('total');
-            
-            $ProductTerlaris = Product::whereHas('pesananKatalog', function($query) use ($tahun, $bulan) {
-                $query->whereYear('created_at', $tahun)
-                    ->whereMonth('created_at', $bulan)
-                    ->where('status', 'Pesanan Selesai');
-            })
-            ->withCount(['pesananKatalog as total_terjual' => function($query) use ($tahun, $bulan) {
-                $query->whereYear('created_at', $tahun)
-                    ->whereMonth('created_at', $bulan)
-                    ->where('status', 'Pesanan Selesai');
-            }])
-            ->orderByDesc('total_terjual')
-            ->first();
+            // Calculate totals
+            $totalPenghasilan = $pembayaran->sum('total_pembayaran');
+            $jumlahProduct = 0;
+            $productTerlaris = null;
+            $maxQuantity = 0;
+
+            // Count products and find best seller
+            $productCount = [];
+            foreach ($pembayaran as $pesanan) {
+                foreach ($pesanan->pembayaranItems as $item) {
+                    $jumlahProduct += $item->quantity;
+                    
+                    if (!isset($productCount[$item->produk_id])) {
+                        $productCount[$item->produk_id] = [
+                            'quantity' => 0,
+                            'nama' => $item->produk?->nama_buket ?? 'Unknown'
+                        ];
+                    }
+                    $productCount[$item->produk_id]['quantity'] += $item->quantity;
+                    
+                    if ($productCount[$item->produk_id]['quantity'] > $maxQuantity) {
+                        $maxQuantity = $productCount[$item->produk_id]['quantity'];
+                        $productTerlaris = [
+                            'id' => $item->produk_id,
+                            'nama' => $productCount[$item->produk_id]['nama'],
+                            'total_terjual' => $productCount[$item->produk_id]['quantity']
+                        ];
+                    }
+                }
+            }
 
             return response()->json([
                 'success' => true,
@@ -61,22 +76,24 @@ class LaporanPenjualanApiController extends Controller
                     'tipe' => 'Katalog',
                     'jumlah_produk' => $jumlahProduct,
                     'total_penghasilan' => $totalPenghasilan,
-                    'produk_terlaris' => $ProductTerlaris ? [
-                        'id' => $ProductTerlaris->id,
-                        'nama' => $ProductTerlaris->nama_buket,
-                        'total_terjual' => $ProductTerlaris->total_terjual
-                    ] : null,
-                    'detail_pesanan' => $pesanan->map(function($item) {
+                    'produk_terlaris' => $productTerlaris,
+                    'detail_pesanan' => $pembayaran->map(function($pesanan) {
                         return [
-                            'id' => $item->id,
-                            'produk_id' => $item->produk_id,
-                            'nama_produk' => ($item->produk ? $item->produk->nama_buket : null),
-                            'nama_pelanggan' => $item->nama_pelanggan,
-                            'nomor_telepon' => $item->nomor_telepon,
-                            'jumlah' => $item->jumlah,
-                            'total' => $item->total,
-                            'status' => $item->status,
-                            'tanggal_pesanan' => $item->created_at->format('Y-m-d H:i:s')
+                            'id' => $pesanan->id,
+                            'nama_pelanggan' => $pesanan->nama_pengguna,
+                            'nomor_telepon' => $pesanan->nomor_hp,
+                            'jumlah' => $pesanan->pembayaranItems->sum('quantity'),
+                            'subtotal' => $pesanan->total_pembayaran,
+                            'status' => $pesanan->status,
+                            'tanggal_pesanan' => $pesanan->created_at->format('Y-m-d H:i:s'),
+                            'items' => $pesanan->pembayaranItems->map(function($item) {
+                                return [
+                                    'produk_id' => $item->produk_id,
+                                    'nama_produk' => $item->produk?->nama_buket,
+                                    'quantity' => $item->quantity,
+                                    'subtotal' => $item->subtotal
+                                ];
+                            })->toArray()
                         ];
                     })->toArray()
                 ]
@@ -110,13 +127,10 @@ class LaporanPenjualanApiController extends Controller
 
             list($tahun, $bulan) = explode('-', $periode);
 
-            $pesanan = PesananCustom::whereYear('created_at', $tahun)
-                ->whereMonth('created_at', $bulan)
-                ->where('status', 'Pesanan Selesai')
-                ->get();
-
-            $jumlahPesanan = $pesanan->count();
-            $totalPenghasilan = $pesanan->sum('harga');
+            // Since custom orders are in pembayaran too (if implemented)
+            // For now return empty or implement from PesananCustom if exists
+            $jumlahPesanan = 0;
+            $totalPenghasilan = 0;
 
             return response()->json([
                 'success' => true,
@@ -126,17 +140,7 @@ class LaporanPenjualanApiController extends Controller
                     'tipe' => 'Custom',
                     'jumlah_pesanan' => $jumlahPesanan,
                     'total_penghasilan' => $totalPenghasilan,
-                    'detail_pesanan' => $pesanan->map(function($item) {
-                        return [
-                            'id' => $item->id,
-                            'nama_pelanggan' => $item->nama_pelanggan,
-                            'nomor_telepon' => $item->nomor_telepon,
-                            'ukuran_buket' => $item->ukuran_buket,
-                            'harga' => $item->harga,
-                            'status' => $item->status,
-                            'tanggal_pesanan' => $item->created_at->format('Y-m-d H:i:s')
-                        ];
-                    })->toArray()
+                    'detail_pesanan' => []
                 ]
             ], 200);
 
@@ -168,32 +172,44 @@ class LaporanPenjualanApiController extends Controller
 
             list($tahun, $bulan) = explode('-', $periode);
 
-            $pesananKatalog = PesananKatalog::whereYear('created_at', $tahun)
+            // Get pembayaran yang confirmed untuk periode tertentu
+            $pembayaran = Pembayaran::whereYear('created_at', $tahun)
                 ->whereMonth('created_at', $bulan)
-                ->where('status', 'Pesanan Selesai')
-                ->with('produk')
+                ->where('status', '!=', 'pending')
+                ->with(['pembayaranItems', 'pembayaranItems.produk'])
                 ->get();
 
-            $pesananCustom = PesananCustom::whereYear('created_at', $tahun)
-                ->whereMonth('created_at', $bulan)
-                ->where('status', 'Pesanan Selesai')
-                ->get();
+            // Calculate totals
+            $totalPenghasilan = $pembayaran->sum('total_pembayaran');
+            $jumlahProduct = 0;
+            $totalPesanan = $pembayaran->count();
+            $productTerlaris = null;
+            $maxQuantity = 0;
 
-            $jumlahProduct = $pesananKatalog->sum('jumlah') + $pesananCustom->count();
-            $totalPenghasilan = $pesananKatalog->sum('total') + $pesananCustom->sum('harga');
-
-            $ProductTerlaris = Product::whereHas('pesananKatalog', function($query) use ($tahun, $bulan) {
-                $query->whereYear('created_at', $tahun)
-                    ->whereMonth('created_at', $bulan)
-                    ->where('status', 'Pesanan Selesai');
-            })
-            ->withCount(['pesananKatalog as total_terjual' => function($query) use ($tahun, $bulan) {
-                $query->whereYear('created_at', $tahun)
-                    ->whereMonth('created_at', $bulan)
-                    ->where('status', 'Pesanan Selesai');
-            }])
-            ->orderByDesc('total_terjual')
-            ->first();
+            // Count products and find best seller
+            $productCount = [];
+            foreach ($pembayaran as $pesanan) {
+                foreach ($pesanan->pembayaranItems as $item) {
+                    $jumlahProduct += $item->quantity;
+                    
+                    if (!isset($productCount[$item->produk_id])) {
+                        $productCount[$item->produk_id] = [
+                            'quantity' => 0,
+                            'nama' => $item->produk?->nama_buket ?? 'Unknown'
+                        ];
+                    }
+                    $productCount[$item->produk_id]['quantity'] += $item->quantity;
+                    
+                    if ($productCount[$item->produk_id]['quantity'] > $maxQuantity) {
+                        $maxQuantity = $productCount[$item->produk_id]['quantity'];
+                        $productTerlaris = [
+                            'id' => $item->produk_id,
+                            'nama' => $productCount[$item->produk_id]['nama'],
+                            'total_terjual' => $productCount[$item->produk_id]['quantity']
+                        ];
+                    }
+                }
+            }
 
             return response()->json([
                 'success' => true,
@@ -201,33 +217,43 @@ class LaporanPenjualanApiController extends Controller
                 'data' => [
                     'periode' => Carbon::createFromFormat('Y-m', $periode)->format('F Y'),
                     'tipe' => 'Keseluruhan',
-                    'total_produk' => $jumlahProduct,
+                    'jumlah_produk' => $jumlahProduct,
+                    'total_pesanan' => $totalPesanan,
                     'total_penghasilan' => $totalPenghasilan,
-                    'produk_terlaris' => $ProductTerlaris ? [
-                        'id' => $ProductTerlaris->id,
-                        'nama' => $ProductTerlaris->nama_buket,
-                        'total_terjual' => $ProductTerlaris->total_terjual
-                    ] : null,
-                    'ringkasan' => [
-                        'total_pesanan_katalog' => $pesananKatalog->count(),
-                        'penghasilan_katalog' => $pesananKatalog->sum('total'),
-                        'total_pesanan_custom' => $pesananCustom->count(),
-                        'penghasilan_custom' => $pesananCustom->sum('harga')
-                    ],
-                    'detail_katalog' => $pesananKatalog->map(function($item) {
+                    'produk_terlaris' => $productTerlaris,
+                    'detail_pesanan' => $pembayaran->map(function($pesanan) {
                         return [
-                            'id' => $item->id,
-                            'nama_produk' => ($item->produk ? $item->produk->nama_buket : null),
-                            'nama_pelanggan' => $item->nama_pelanggan,
-                            'jumlah' => $item->jumlah,
-                            'total' => $item->total,
-                            'tanggal_pesanan' => $item->created_at->format('Y-m-d H:i:s')
+                            'id' => $pesanan->id,
+                            'nama_pelanggan' => $pesanan->nama_pengguna,
+                            'nomor_telepon' => $pesanan->nomor_hp,
+                            'jumlah' => $pesanan->pembayaranItems->sum('quantity'),
+                            'subtotal' => $pesanan->total_pembayaran,
+                            'status' => $pesanan->status,
+                            'tanggal_pesanan' => $pesanan->created_at->format('Y-m-d H:i:s'),
+                            'items' => $pesanan->pembayaranItems->map(function($item) {
+                                return [
+                                    'produk_id' => $item->produk_id,
+                                    'nama_produk' => $item->produk?->nama_buket,
+                                    'quantity' => $item->quantity,
+                                    'subtotal' => $item->subtotal
+                                ];
+                            })->toArray()
                         ];
-                    })->toArray(),
-                    'detail_custom' => $pesananCustom->map(function($item) {
-                        return [
-                            'id' => $item->id,
-                            'nama_pelanggan' => $item->nama_pelanggan,
+                    })->toArray()
+                ]
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error: ' . $e->getMessage(),
+                'data' => null
+            ], 500);
+        }
+    }
+
+    /**
+     * Cetak laporan katalog (HTML)
                             'ukuran_buket' => $item->ukuran_buket,
                             'harga' => $item->harga,
                             'tanggal_pesanan' => $item->created_at->format('Y-m-d H:i:s')

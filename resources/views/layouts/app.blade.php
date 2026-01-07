@@ -133,7 +133,7 @@
                         <i class="fas fa-home mr-2"></i>Home
                     </a>
 
-                    <a href="{{ route('products.index') }}" class="text-gray-700 hover:text-flowries-pink transition duration-300 font-medium">
+                    <a href="{{ route('katalog') }}" class="text-gray-700 hover:text-flowries-pink transition duration-300 font-medium">
                         <i class="fas fa-flower mr-2"></i>Katalog
                     </a>
 
@@ -146,8 +146,8 @@
                             @if(Route::has('admin.dashboard'))
                             <a href="{{ route('admin.dashboard') }}" class="dropdown-item"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
                             @endif
-                            @if(Route::has('admin.products.index'))
-                            <a href="{{ route('admin.products.index') }}" class="dropdown-item"><i class="fas fa-flower"></i>Manajemen Produk</a>
+                            @if(Route::has('products.index'))
+                            <a href="{{ route('products.index') }}" class="dropdown-item"><i class="fas fa-flower"></i>Manajemen Produk</a>
                             @endif
                             @if(Route::has('admin.pesanan.index'))
                             <a href="{{ route('admin.pesanan.index') }}" class="dropdown-item"><i class="fas fa-box"></i>Manajemen Pesanan</a>

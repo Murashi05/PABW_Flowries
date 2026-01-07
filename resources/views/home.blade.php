@@ -1,7 +1,3 @@
-
-Sorotan folder
-Tampilan Blade berisi template tampilan toko bunga online, termasuk detail produk, pembayaran, dan ulasan pelanggan.
-
 @extends('layouts.app')
 
 @section('title', 'Flowries Bouquet - Toko Bunga Online')
@@ -90,7 +86,7 @@ Tampilan Blade berisi template tampilan toko bunga online, termasuk detail produ
                 <p class="text-gray-700 text-lg leading-relaxed mb-6">
                     Flowries adalah toko bunga online serta offline yang menawarkan beragam pilihan buket bunga berkualitas tinggi. Hidupkan setiap momen spesial Anda dengan buket bunga custom dari Flowries. Mulai dari Rp 50.000 anda bisa mendapatkan buket bunga berkualitas dengan desain yang dapat menghiasi harimu. Bunga segar, senyuman merekah.
                 </p>
-                <a href="{{ route('produk.index') }}" class="inline-block bg-pink-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-pink-700 transition">
+                <a href="{{ route('products.index') }}" class="inline-block bg-pink-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-pink-700 transition">
                     Belanja Sekarang
                 </a>
             </div>
@@ -131,11 +127,80 @@ Tampilan Blade berisi template tampilan toko bunga online, termasuk detail produ
             <div class="relative z-10 text-center text-white">
                 <h3 class="text-4xl font-bold mb-4">Special Offer</h3>
                 <p class="text-2xl mb-6">Dapatkan diskon 20% untuk beberapa produk spesial kami!</p>
-                <a href="{{ route('produk.index') }}" class="inline-block bg-white text-pink-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">
+                <a href="{{ route('products.index') }}" class="inline-block bg-white text-pink-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">
                     Shop Now
                 </a>
             </div>
         </div>
+
+        <!-- Voucher Section for Logged In Users -->
+        @auth
+        <div class="mb-16 bg-gradient-to-r from-pink-50 to-rose-50 rounded-lg p-8">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">
+                        <i class="fas fa-gift text-flowries-pink mr-2"></i>Dapatkan Voucher Diskon Eksklusif
+                    </h2>
+                    <p class="text-gray-600">Klaim voucher spesial dan hemat lebih banyak saat berbelanja</p>
+                </div>
+                <a href="{{ route('voucher.index') }}" class="bg-flowries-pink hover:bg-pink-600 text-white px-6 py-3 rounded-lg font-semibold transition duration-300">
+                    Lihat Semua Voucher
+                </a>
+            </div>
+
+            @php
+                $availableVouchers = \App\Models\Voucher::where('valid_until', '>=', now())
+                                                        ->where('quota', '>', 0)
+                                                        ->orderBy('discount', 'desc')
+                                                        ->limit(3)
+                                                        ->get();
+                $userVoucherIds = auth()->user()->vouchers->pluck('id')->toArray();
+            @endphp
+
+            @if($availableVouchers->count() > 0)
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    @foreach($availableVouchers as $voucher)
+                        @php
+                            $isAlreadyClaimed = in_array($voucher->id, $userVoucherIds);
+                        @endphp
+                        <div class="bg-white rounded-lg shadow p-6 border-l-4 border-flowries-pink">
+                            <div class="flex justify-between items-start mb-4">
+                                <code class="text-2xl font-bold text-flowries-pink">{{ $voucher->code }}</code>
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded">
+                                    Sisa {{ $voucher->quota }}
+                                </span>
+                            </div>
+                            <div class="mb-4">
+                                <p class="text-gray-600 text-sm mb-1">Diskon Rp</p>
+                                <p class="text-3xl font-bold text-flowries-pink">{{ number_format($voucher->discount) }}</p>
+                            </div>
+                            <div class="mb-4 text-sm text-gray-600">
+                                <i class="fas fa-calendar mr-1"></i>
+                                Berlaku s/d {{ $voucher->valid_until->format('d M Y') }}
+                            </div>
+                            @if($isAlreadyClaimed)
+                                <button disabled class="w-full bg-gray-400 text-white font-semibold py-2 rounded-lg cursor-not-allowed text-sm">
+                                    <i class="fas fa-check mr-1"></i>Sudah Diklaim
+                                </button>
+                            @else
+                                <form action="{{ route('voucher.claim', $voucher->id) }}" method="POST" class="w-full">
+                                    @csrf
+                                    <button type="submit" class="w-full bg-flowries-pink hover:bg-pink-600 text-white font-semibold py-2 rounded-lg transition duration-300 text-sm">
+                                        <i class="fas fa-plus mr-1"></i>Klaim Sekarang
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="text-center p-8 text-gray-600">
+                    <i class="fas fa-gift text-gray-300 text-4xl mb-2"></i>
+                    <p>Voucher sedang tidak tersedia</p>
+                </div>
+            @endif
+        </div>
+        @endauth
 
         <div class="mb-16">
             <h2 class="text-4xl font-bold text-gray-800 text-center mb-4">Best Seller</h2>
